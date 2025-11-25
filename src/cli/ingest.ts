@@ -144,7 +144,7 @@ export async function ingestCommand(directory: string, options: IngestOptions) {
         // Update progress
         process.stdout.write(`\r📝 Processed: ${filesProcessed} | Skipped: ${filesSkipped} | Blocks: ${blocksIndexed}`)
       },
-      (fileBlockCount) => {
+      (_fileBlockCount) => {
         filesProcessed++
         if (filesProcessed % 10 === 0) {
           process.stdout.write(`\r📝 Processed: ${filesProcessed} | Skipped: ${filesSkipped} | Blocks: ${blocksIndexed}`)

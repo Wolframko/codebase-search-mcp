@@ -67,7 +67,7 @@ export class QdrantVectorStore implements IVectorStore {
           'User-Agent': 'Codebase-Search-MCP',
         },
       })
-    } catch (urlError) {
+    } catch {
       // If URL parsing fails, fall back to URL-based config
       this.client = new QdrantClient({
         url: parsedUrl,
@@ -196,8 +196,8 @@ export class QdrantVectorStore implements IVectorStore {
       // Create payload indexes
       await this._createPayloadIndexes()
       return created
-    } catch (error: any) {
-      const errorMessage = error?.message || error
+    } catch (error: unknown) {
+      const errorMessage = error instanceof Error ? error.message : String(error)
       console.error(
         `[QdrantVectorStore] Failed to initialize Qdrant collection "${this.collectionName}":`,
         errorMessage
@@ -274,12 +274,12 @@ export class QdrantVectorStore implements IVectorStore {
         field_name: 'type',
         field_schema: 'keyword',
       })
-    } catch (indexError: any) {
-      const errorMessage = (indexError?.message || '').toLowerCase()
+    } catch (indexError: unknown) {
+      const errorMessage = (indexError instanceof Error ? indexError.message : '').toLowerCase()
       if (!errorMessage.includes('already exists')) {
         console.warn(
           `[QdrantVectorStore] Could not create payload index for type on ${this.collectionName}. Details:`,
-          indexError?.message || indexError
+          indexError instanceof Error ? indexError.message : indexError
         )
       }
     }
@@ -291,12 +291,12 @@ export class QdrantVectorStore implements IVectorStore {
           field_name: `pathSegments.${i}`,
           field_schema: 'keyword',
         })
-      } catch (indexError: any) {
-        const errorMessage = (indexError?.message || '').toLowerCase()
+      } catch (indexError: unknown) {
+        const errorMessage = (indexError instanceof Error ? indexError.message : '').toLowerCase()
         if (!errorMessage.includes('already exists')) {
           console.warn(
             `[QdrantVectorStore] Could not create payload index for pathSegments.${i} on ${this.collectionName}. Details:`,
-            indexError?.message || indexError
+            indexError instanceof Error ? indexError.message : indexError
           )
         }
       }
@@ -345,7 +345,7 @@ export class QdrantVectorStore implements IVectorStore {
    * @param payload Payload to check
    * @returns Boolean indicating if the payload is valid
    */
-  private isPayloadValid(payload: any): payload is Payload {
+  private isPayloadValid(payload: unknown): payload is Payload {
     if (!payload || typeof payload !== 'object') {
       return false
     }
@@ -482,9 +482,9 @@ export class QdrantVectorStore implements IVectorStore {
         filter,
         wait: true,
       })
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(`[QdrantVectorStore] Failed to delete points by file paths:`, {
-        error: error?.message || String(error),
+        error: error instanceof Error ? error.message : String(error),
         collection: this.collectionName,
         fileCount: filePaths.length,
       })

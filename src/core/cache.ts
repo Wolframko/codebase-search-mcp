@@ -9,7 +9,7 @@ import type { ICacheManager } from '../types.js'
 /**
  * Simple debounce function
  */
-function debounce<T extends (...args: any[]) => any>(func: T, wait: number): (...args: Parameters<T>) => void {
+function debounce<T extends (...args: unknown[]) => unknown>(func: T, wait: number): (...args: Parameters<T>) => void {
   let timeout: NodeJS.Timeout | null = null
   return (...args: Parameters<T>) => {
     if (timeout) clearTimeout(timeout)
@@ -46,9 +46,9 @@ export class CacheManager implements ICacheManager {
       // Try to load existing cache
       const cacheData = await readFile(this.cachePath, 'utf-8')
       this.fileHashes = JSON.parse(cacheData)
-    } catch (error: any) {
+    } catch (error: unknown) {
       // Cache file doesn't exist or is invalid, start fresh
-      if (error.code !== 'ENOENT') {
+      if (error instanceof Error && 'code' in error && error.code !== 'ENOENT') {
         console.warn('Failed to load cache, starting fresh:', error.message)
       }
       this.fileHashes = {}

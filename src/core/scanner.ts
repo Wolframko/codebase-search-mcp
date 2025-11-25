@@ -229,7 +229,7 @@ export class DirectoryScanner implements IDirectoryScanner {
           try {
             await this.vectorStore.deletePointsByFilePath(cachedFilePath)
             await this.cacheManager.deleteHash(cachedFilePath)
-          } catch (error: any) {
+          } catch (error: unknown) {
             console.error(`Failed to delete points for ${cachedFilePath}:`, error)
             if (onError) {
               onError(
@@ -370,9 +370,9 @@ export async function createIgnoreFromGitignore(workspacePath: string): Promise<
     const content = await fsReadFile(gitignorePath, 'utf8')
     ignoreInstance.add(content)
     ignoreInstance.add('.gitignore')
-  } catch (error: any) {
+  } catch (error: unknown) {
     // .gitignore doesn't exist or can't be read, that's okay
-    if (error.code !== 'ENOENT') {
+    if (error instanceof Error && 'code' in error && error.code !== 'ENOENT') {
       console.warn('Failed to read .gitignore:', error.message)
     }
   }

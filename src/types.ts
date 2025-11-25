@@ -102,7 +102,7 @@ export interface IVectorStore {
 export interface VectorPoint {
   id: string
   vector: number[]
-  payload: Record<string, any>
+  payload: Record<string, unknown>
 }
 
 export interface VectorStoreSearchResult {
